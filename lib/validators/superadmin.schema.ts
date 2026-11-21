@@ -29,13 +29,28 @@ export const changerStatutBoutiqueSchema = z.object({
 });
 export type ChangerStatutBoutiqueInput = z.infer<typeof changerStatutBoutiqueSchema>;
 
+/** AAAA-MM-JJ d'aujourd'hui (jour local), pour refuser une date de fin déjà passée avant l'envoi. */
+function aujourdhui(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+const dateFinFuture = z
+  .string()
+  .min(1, "Date de fin requise")
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Date invalide")
+  .refine((valeur) => valeur >= aujourdhui(), "La date de fin ne peut pas être passée");
+
 export const createAbonnementSchema = z.object({
   boutiqueId: z.string().min(1),
   plan: z.nativeEnum(PlanAbonnement),
-  dateFin: z.string().min(1, "Date de fin requise"),
-  montant: z.coerce.number().min(0).optional(),
+  dateFin: dateFinFuture,
+  montant: z.coerce.number().min(0, "Montant positif").optional(),
   devise: z.string().optional(),
   notes: z.string().optional(),
+  /** Lever aussi une suspension manuelle ou un archivage. */
+  reactiver: z.boolean().optional(),
 });
 export type CreateAbonnementInput = z.infer<typeof createAbonnementSchema>;
 
@@ -46,6 +61,12 @@ export const updateAbonnementSchema = z.object({
   notes: z.string().optional(),
 });
 export type UpdateAbonnementInput = z.infer<typeof updateAbonnementSchema>;
+
+/** Prolonger (ou raccourcir) l'abonnement en cours. */
+export const prolongerAbonnementSchema = z.object({
+  dateFin: dateFinFuture,
+});
+export type ProlongerAbonnementInput = z.infer<typeof prolongerAbonnementSchema>;
 
 export const createSuperAdminUserSchema = z.object({
   email: z.string().email("Email invalide"),

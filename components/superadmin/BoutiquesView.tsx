@@ -25,20 +25,15 @@ import { useSuperAdminBoutiques } from "@/features/super-admin/query/superadmin-
 import {
   useChangerStatutBoutique,
   useChangerTypeCommerce,
-  useCreateAbonnement,
-  useDeleteSuperAdminBoutique,
   useRegisterBoutique,
 } from "@/features/super-admin/mutation/superadmin-mutations";
-import {
-  createAbonnementSchema,
-  registerBoutiqueSchema,
-  type CreateAbonnementInput,
-  type RegisterBoutiqueInput,
-} from "@/lib/validators/superadmin.schema";
+import { registerBoutiqueSchema, type RegisterBoutiqueInput } from "@/lib/validators/superadmin.schema";
 import { PageHeader } from "@/components/common/PageHeader";
-import { PLAN_LABEL, STATUT_BOUTIQUE_META, dateFinPourPlan, daysUntil, formatDaysLeft, PLAN_DUREE_JOURS } from "@/lib/subscription";
+import { PLAN_LABEL, STATUT_BOUTIQUE_META, daysUntil, formatDaysLeft, PLAN_DUREE_JOURS } from "@/lib/subscription";
 import { PlanCards } from "@/components/superadmin/PlanCards";
-import { PLAN_PRIX_FCFA } from "@/lib/pricing";
+import { AbonnementModal } from "@/components/superadmin/AbonnementModal";
+import { SupprimerBoutiqueModal } from "@/components/superadmin/SupprimerBoutiqueModal";
+import { MotifStatutModal, type ChangementStatut } from "@/components/superadmin/MotifStatutModal";
 import { StatusChip } from "@/components/common/StatusChip";
 import { BoutiquesSummary } from "@/components/superadmin/BoutiquesSummary";
 import { CommerceBadge } from "@/components/common/CommerceBadge";
@@ -62,23 +57,17 @@ export function BoutiquesView() {
 
   const registerMutation = useRegisterBoutique();
   const statutMutation = useChangerStatutBoutique();
-  const abonnementMutation = useCreateAbonnement();
   const typeMutation = useChangerTypeCommerce();
   const [typeChange, setTypeChange] = useState<{ boutique: Boutique; type: TypeCommerce } | null>(null);
-  const deleteMutation = useDeleteSuperAdminBoutique();
   const [aSupprimer, setASupprimer] = useState<Boutique | null>(null);
+  const [changementStatut, setChangementStatut] = useState<ChangementStatut | null>(null);
 
   const registerModal = useDisclosure();
-  const abonnementModal = useDisclosure();
-  const [selected, setSelected] = useState<Boutique | null>(null);
+  const [aboBoutique, setAboBoutique] = useState<Boutique | null>(null);
 
   const registerForm = useForm<RegisterBoutiqueInput>({
     resolver: zodResolver(registerBoutiqueSchema),
     defaultValues: { plan: PlanAbonnement.ESSAI },
-  });
-
-  const abonnementForm = useForm<CreateAbonnementInput>({
-    resolver: zodResolver(createAbonnementSchema),
   });
 
   function openRegister() {
@@ -86,45 +75,34 @@ export function BoutiquesView() {
     registerModal.onOpen();
   }
 
-  function openAbonnement(b: Boutique) {
-    setSelected(b);
-    const plan = b.abonnementActif?.plan ?? PlanAbonnement.MENSUEL;
-    abonnementForm.reset({ boutiqueId: b.id, plan, dateFin: dateFinPourPlan(plan), montant: PLAN_PRIX_FCFA[plan] });
-    abonnementModal.onOpen();
-  }
-
   const onSubmitRegister = registerForm.handleSubmit(async (data) => {
-    await registerMutation.mutateAsync({
-      ...data,
-      email: data.email || undefined,
-    });
-    registerModal.onClose();
-  });
-
-  const onSubmitAbonnement = abonnementForm.handleSubmit(async (data) => {
-    await abonnementMutation.mutateAsync(data);
-    // Paiement confirmé : une boutique en attente passe en service dès l'abonnement enregistré.
-    if (selected?.statut === StatutBoutique.EN_ATTENTE) {
-      await statutMutation.mutateAsync({ id: selected.id, statut: StatutBoutique.ACTIF });
+    try {
+      await registerMutation.mutateAsync({
+        ...data,
+        email: data.email || undefined,
+      });
+      registerModal.onClose();
+    } catch {
+      // Message déjà affiché par la mutation ; le formulaire reste ouvert pour corriger.
     }
-    abonnementModal.onClose();
   });
 
-  const enAttente = selected?.statut === StatutBoutique.EN_ATTENTE;
+  /** Suspendre / archiver demandent un motif (montré à la boutique) ; les autres statuts s'appliquent tout de suite. */
+  function changerStatut(b: Boutique, statut: StatutBoutique) {
+    if (statut === StatutBoutique.SUSPENDU || statut === StatutBoutique.ARCHIVE) {
+      setChangementStatut({ boutique: b, statut });
+      return;
+    }
+    statutMutation.mutate({ id: b.id, statut });
+  }
 
   async function confirmTypeChange() {
     if (!typeChange) return;
-    await typeMutation.mutateAsync({ id: typeChange.boutique.id, typeCommerce: typeChange.type });
-    setTypeChange(null);
-  }
-
-  async function confirmSuppression() {
-    if (!aSupprimer) return;
     try {
-      await deleteMutation.mutateAsync(aSupprimer.id);
-      setASupprimer(null);
+      await typeMutation.mutateAsync({ id: typeChange.boutique.id, typeCommerce: typeChange.type });
+      setTypeChange(null);
     } catch {
-      // Le message d'erreur est déjà affiché par la mutation ; la fenêtre reste ouverte.
+      // Message déjà affiché par la mutation.
     }
   }
 
@@ -221,7 +199,7 @@ export function BoutiquesView() {
                     onSelectionChange={(keys) => {
                       const statut = Array.from(keys)[0] as StatutBoutique | undefined;
                       if (statut && statut !== b.statut) {
-                        statutMutation.mutate({ id: b.id, statut });
+                        changerStatut(b, statut);
                       }
                     }}
                   >
@@ -286,7 +264,7 @@ export function BoutiquesView() {
                     </Button>
                     <Button
                       className="min-h-11 flex-1 bg-accent font-semibold text-white sm:flex-none"
-                      onPress={() => openAbonnement(b)}
+                      onPress={() => setAboBoutique(b)}
                       startContent={attente ? <IconCash size={16} aria-hidden /> : <IconRefresh size={16} aria-hidden />}
                     >
                       {attente ? "Confirmer le paiement" : "Renouveler"}
@@ -379,67 +357,14 @@ export function BoutiquesView() {
         confirmLabel={typeChange ? `Passer en ${COMMERCE_PROFILES[typeChange.type].label.toLowerCase()}` : "Confirmer"}
       />
 
-      {/* Suppression : le backend archive la boutique si elle a de l'historique, sinon la supprime. */}
-      <ConfirmModal
-        isOpen={aSupprimer !== null}
-        onClose={() => setASupprimer(null)}
-        onConfirm={() => void confirmSuppression()}
-        isLoading={deleteMutation.isPending}
-        danger
-        title="Supprimer la boutique"
-        message={
-          aSupprimer
-            ? `« ${aSupprimer.nom} » ne sera plus accessible. Si elle a déjà des produits, des entrées, des ventes ou des sessions de caisse, elle sera archivée et son historique conservé ; sinon elle sera supprimée définitivement.`
-            : ""
-        }
-        confirmLabel="Supprimer"
-      />
+      {/* Suppression définitive : inventaire de ce qui sera effacé + nom à recopier */}
+      <SupprimerBoutiqueModal boutique={aSupprimer} onClose={() => setASupprimer(null)} />
 
-      {/* Renouvellement / changement de plan */}
-      <Modal isOpen={abonnementModal.isOpen} onClose={abonnementModal.onClose}>
-        <ModalContent>
-          <ModalHeader>{enAttente ? "Confirmer le paiement" : "Abonnement"} — {selected?.nom}</ModalHeader>
-          <ModalBody>
-            <div className="flex flex-col gap-3">
-              {enAttente && (
-                <p className="rounded-md bg-return-dim p-3 text-sm text-return-text">
-                  Enregistrez le plan réglé : la boutique passera en « Abonnement actif » et ses utilisateurs pourront se connecter.
-                </p>
-              )}
-              <Controller
-                name="plan"
-                control={abonnementForm.control}
-                render={({ field }) => (
-                  <PlanCards
-                    value={field.value}
-                    onChange={(plan) => {
-                      field.onChange(plan);
-                      abonnementForm.setValue("dateFin", dateFinPourPlan(plan));
-                      abonnementForm.setValue("montant", PLAN_PRIX_FCFA[plan]);
-                    }}
-                  />
-                )}
-              />
-              <Input
-                label="Date de fin"
-                type="date"
-                variant="bordered"
-                isInvalid={!!abonnementForm.formState.errors.dateFin}
-                errorMessage={abonnementForm.formState.errors.dateFin?.message}
-                {...abonnementForm.register("dateFin")}
-              />
-              <Input label="Montant (FCFA)" type="number" variant="bordered" description="Pré-rempli selon le tarif du plan, modifiable (remise, geste commercial)" {...abonnementForm.register("montant")} />
-              <Input label="Notes" variant="bordered" {...abonnementForm.register("notes")} />
-            </div>
-          </ModalBody>
-          <ModalFooter>
-            <Button variant="light" onPress={abonnementModal.onClose}>Annuler</Button>
-            <Button className="bg-accent text-white" isLoading={abonnementMutation.isPending || statutMutation.isPending} onPress={() => void onSubmitAbonnement()}>
-              {enAttente ? "Confirmer et activer" : "Enregistrer"}
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+      {/* Suspension / archivage avec motif montré à la boutique */}
+      <MotifStatutModal changement={changementStatut} onClose={() => setChangementStatut(null)} />
+
+      {/* Abonnement : renouveler, changer de plan, prolonger, supprimer */}
+      <AbonnementModal boutique={aboBoutique} onClose={() => setAboBoutique(null)} />
     </div>
   );
 }

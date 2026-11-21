@@ -14,6 +14,7 @@ import { useEntreesList } from "@/features/entrees/query/entrees-queries";
 import { useSortiesList } from "@/features/sorties/query/sorties-queries";
 import { useAuthStore } from "@/stores/authStore";
 import { getPeriodeRange } from "@/lib/dateUtils";
+import { messageErreur } from "@/lib/api";
 import { DashboardKpiGrid } from "./DashboardKpiGrid";
 import { DashboardTopProduits } from "./DashboardTopProduits";
 import { DashboardActivityFeed } from "./DashboardActivityFeed";
@@ -39,8 +40,9 @@ export function DashboardView() {
   );
   const boutiqueName = useAuthStore((s) => s.user?.boutiqueName);
 
-  const { data: resumeData, isLoading: resumeLoading, isError: resumeError } = useResumeJour();
-  const { data: stockValeurData, isError: stockValeurError } = useStockValeur();
+  const { data: resumeData, isLoading: resumeLoading, isError: resumeError, error: resumeErreur } = useResumeJour();
+  const { data: stockValeurData, isError: stockValeurError, error: stockValeurErreur } = useStockValeur();
+  const kpiErreur = resumeErreur ?? stockValeurErreur;
   const { data: alertesData } = useStockAlertes();
   const {
     data: dashboardData,
@@ -109,6 +111,7 @@ export function DashboardView() {
         alertesCount={alertesCount}
         isLoading={resumeLoading}
         isError={resumeError || stockValeurError}
+        errorMessage={kpiErreur ? messageErreur(kpiErreur, "Les indicateurs n'ont pas pu être chargés.") : undefined}
       />
 
       {/* Sparkline + Top produits */}

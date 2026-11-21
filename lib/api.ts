@@ -24,17 +24,17 @@ function toAppError(error: AxiosError<ApiErrorResponse>): AppError {
     };
   }
 
-  const payload = error.response.data as
-    | (ApiErrorResponse & { error?: { code?: string; message?: string | string[]; details?: Record<string, unknown> } })
-    | undefined;
-  const statusCode = payload?.statusCode ?? error.response.status;
+  const payload = error.response.data as ApiErrorResponse | undefined;
+  const statusCode = error.response.status || payload?.statusCode || 500;
+  const errorCode = payload?.error?.code;
   const rawMessage = payload?.error?.message ?? payload?.message;
   const message = Array.isArray(rawMessage) ? rawMessage.join(" · ") : rawMessage;
-  const details = payload?.error?.details ?? payload?.details;
+  const details = payload?.error?.details ?? payload?.details ?? undefined;
 
-  if (statusCode === 500) {
+  if (statusCode >= 500) {
     return {
-      code: 500,
+      code: statusCode,
+      errorCode,
       message: "Erreur serveur. Réessaie dans quelques secondes.",
       details,
     };
@@ -42,9 +42,66 @@ function toAppError(error: AxiosError<ApiErrorResponse>): AppError {
 
   return {
     code: statusCode,
-    message: message ?? "Erreur inconnue.",
+    errorCode,
+    message: messageMetier(statusCode, message, details),
     details,
   };
+}
+
+/** Premier message de chaque champ refusé (erreurs de validation 422 : { champ: [messages] }). */
+function messagesDeChamps(details: Record<string, unknown> | undefined): string[] {
+  if (!details) return [];
+  return Object.values(details).flatMap((valeur) =>
+    Array.isArray(valeur) && typeof valeur[0] === "string" ? [valeur[0]] : []
+  );
+}
+
+/** Message affichable pour chaque statut : jamais vide, et la raison précise du refus quand le backend la donne. */
+function messageMetier(statusCode: number, message: string | undefined, details: Record<string, unknown> | undefined): string {
+  if (statusCode === 422) {
+    const champs = messagesDeChamps(details);
+    if (champs.length > 0) {
+      const generique = !message || message === "Données invalides.";
+      return generique ? champs.join(" · ") : `${message} ${champs.join(" · ")}`;
+    }
+  }
+  if (message) return message;
+
+  switch (statusCode) {
+    case 400:
+      return "Demande invalide.";
+    case 401:
+      return "Session expirée. Reconnecte-toi.";
+    case 403:
+      return "Action non autorisée pour ce compte.";
+    case 404:
+      return "Élément introuvable : il a peut-être été supprimé.";
+    case 409:
+      return "Action impossible dans l'état actuel. Recharge la page et réessaie.";
+    case 422:
+      return "Données invalides.";
+    default:
+      return "Erreur inconnue.";
+  }
+}
+
+/** La boutique de l'utilisateur est suspendue, expirée ou archivée (EnsureBoutiqueActive côté backend). */
+export function estAccesBoutiqueRefuse(error: unknown): error is AppError {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "errorCode" in error &&
+    (error as AppError).errorCode === "BOUTIQUE_ACCESS_SUSPENDED"
+  );
+}
+
+/** Message d'une erreur normalisée par toAppError, ou le texte de repli. */
+export function messageErreur(error: unknown, repli: string): string {
+  if (typeof error === "object" && error !== null && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === "string" && message.trim().length > 0) return message;
+  }
+  return repli;
 }
 
 export const api = axios.create({
@@ -186,7 +243,10 @@ export async function apiPut<T, B extends object = Record<string, unknown>>(
   return unwrapResponse(response.data);
 }
 
-export async function apiDelete<T>(url: string): Promise<{ data: T; meta: PageMeta }> {
-  const response = await api.delete<ApiResponse<T>>(url);
+export async function apiDelete<T, B extends object = Record<string, never>>(
+  url: string,
+  body?: B
+): Promise<{ data: T; meta: PageMeta }> {
+  const response = await api.delete<ApiResponse<T>>(url, body ? { data: body } : undefined);
   return unwrapResponse(response.data);
 }

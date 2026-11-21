@@ -31,6 +31,14 @@ export enum StatutBoutique {
   ARCHIVE = "ARCHIVE",
 }
 
+/** Boutique::SUSPENSION_* côté backend : pourquoi une boutique est SUSPENDU. */
+export enum CauseSuspension {
+  /** Fin de l'abonnement ou de l'essai : levée par un renouvellement ou une prolongation. */
+  ABONNEMENT_EXPIRE = "ABONNEMENT_EXPIRE",
+  /** Décision du Super Admin : levée seulement par lui. */
+  MANUELLE = "MANUELLE",
+}
+
 export enum PlanAbonnement {
   ESSAI = "ESSAI",
   MENSUEL = "MENSUEL",

@@ -42,9 +42,11 @@ export const TONE_CLASSES: Record<StatusTone, { chip: string; text: string; soli
   neutral: { chip: "bg-surface-high text-text-muted", text: "text-text-muted", solid: "bg-text-dim" },
 };
 
-/** Jours calendaires restants avant `dateFin` (négatif si dépassée). */
+/** Jours calendaires restants avant `dateFin` (négatif si dépassée, même de quelques heures le jour même). */
 export function daysUntil(dateFin: string, now: Date = new Date()): number {
-  return differenceInCalendarDays(new Date(dateFin), now);
+  const fin = new Date(dateFin);
+  const jours = differenceInCalendarDays(fin, now);
+  return jours === 0 && fin.getTime() <= now.getTime() ? -1 : jours;
 }
 
 export function formatDaysLeft(days: number): string {
@@ -54,13 +56,20 @@ export function formatDaysLeft(days: number): string {
   return `${days} jours restants`;
 }
 
-/** Durée habituelle de chaque plan (jours), utilisée pour pré-remplir la date de fin. */
+/** Durée habituelle de chaque plan (jours), utilisée pour pré-remplir la date de fin (miroir de Abonnement::DUREE_PLAN_JOURS). */
 export const PLAN_DUREE_JOURS: Record<PlanAbonnement, number> = {
   [PlanAbonnement.ESSAI]: 14,
   [PlanAbonnement.MENSUEL]: 30,
   [PlanAbonnement.TRIMESTRIEL]: 90,
   [PlanAbonnement.ANNUEL]: 365,
 };
+
+/** Statuts où la boutique ne peut plus utiliser le stock ni la caisse. */
+export const STATUTS_BLOQUES: ReadonlySet<StatutBoutique> = new Set([
+  StatutBoutique.SUSPENDU,
+  StatutBoutique.ARCHIVE,
+  StatutBoutique.EN_ATTENTE,
+]);
 
 export const PLAN_DETAIL: Record<PlanAbonnement, string> = {
   [PlanAbonnement.ESSAI]: "14 jours pour découvrir",
@@ -69,9 +78,23 @@ export const PLAN_DETAIL: Record<PlanAbonnement, string> = {
   [PlanAbonnement.ANNUEL]: "365 jours",
 };
 
-/** Date de fin (AAAA-MM-JJ, jour local) à `jours` jours d'aujourd'hui, au format attendu par un champ `date`. */
-export function dateFinPourPlan(plan: PlanAbonnement, depuis: Date = new Date()): string {
-  const d = new Date(depuis.getFullYear(), depuis.getMonth(), depuis.getDate() + PLAN_DUREE_JOURS[plan]);
+/** Date au format attendu par un champ `date` (AAAA-MM-JJ, jour local). */
+export function versChampDate(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Date de fin (AAAA-MM-JJ, jour local) à la durée du plan après `depuis`. */
+export function dateFinPourPlan(plan: PlanAbonnement, depuis: Date = new Date()): string {
+  return versChampDate(new Date(depuis.getFullYear(), depuis.getMonth(), depuis.getDate() + PLAN_DUREE_JOURS[plan]));
+}
+
+/**
+ * Point de départ d'un renouvellement : la fin de l'abonnement en cours s'il court encore
+ * (renouveler en avance ne fait pas perdre les jours restants), sinon aujourd'hui.
+ */
+export function debutRenouvellement(dateFinActuelle: string | null | undefined, now: Date = new Date()): Date {
+  if (!dateFinActuelle) return now;
+  const fin = new Date(dateFinActuelle);
+  return fin.getTime() > now.getTime() ? fin : now;
 }

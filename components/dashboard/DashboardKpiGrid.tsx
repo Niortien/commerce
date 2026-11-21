@@ -23,6 +23,8 @@ interface DashboardKpiGridProps {
   alertesCount: number;
   isLoading: boolean;
   isError?: boolean;
+  /** Raison donnée par le serveur (boutique suspendue, réseau…), affichée telle quelle. */
+  errorMessage?: string;
 }
 
 type Tone = "accent" | "in" | "out" | "cash";
@@ -97,6 +99,7 @@ export function DashboardKpiGrid({
   alertesCount,
   isLoading,
   isError,
+  errorMessage,
 }: DashboardKpiGridProps) {
   if (isLoading) {
     return (
@@ -112,7 +115,9 @@ export function DashboardKpiGrid({
     return (
       <div role="alert" className="rounded-lg border border-out-line bg-out-dim px-4 py-3">
         <p className="text-sm font-semibold text-out-text">Impossible de charger les indicateurs</p>
-        <p className="mt-0.5 text-xs text-text-muted">Vérifiez que le serveur backend est démarré et que vous êtes connecté.</p>
+        <p className="mt-0.5 text-xs text-text-muted">
+          {errorMessage ?? "Vérifiez votre connexion internet puis rechargez la page."}
+        </p>
       </div>
     );
   }

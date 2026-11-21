@@ -1,19 +1,20 @@
 /**
  * Tarifs des abonnements Mon Djossi, en FCFA : source unique pour le site de présentation, l'inscription et le Super Admin.
- * Modifier un prix = modifier une seule ligne ici.
+ * Miroir de Abonnement::TARIFS_FCFA côté backend (montant enregistré par défaut) : changer un prix = changer les deux.
+ * Trimestriel = 3 mois au tarif mensuel −10 %, annuel = 12 mois −20 %.
  */
 export type PlanCode = "ESSAI" | "MENSUEL" | "TRIMESTRIEL" | "ANNUEL";
 
 export const PLAN_PRIX_FCFA: Record<PlanCode, number> = {
   ESSAI: 0,
-  MENSUEL: 10_000,
-  TRIMESTRIEL: 27_000,
-  ANNUEL: 96_000,
+  MENSUEL: 5_000,
+  TRIMESTRIEL: 13_500,
+  ANNUEL: 48_000,
 };
 
 const MOIS: Record<PlanCode, number> = { ESSAI: 0, MENSUEL: 1, TRIMESTRIEL: 3, ANNUEL: 12 };
 
-/** « 27 000 FCFA » (espace insécable fine entre les milliers). */
+/** « 13 500 FCFA » (espace insécable fine entre les milliers). */
 export function formatFcfa(montant: number): string {
   return `${new Intl.NumberFormat("fr-FR").format(montant)} FCFA`;
 }
