@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { SaisonTitreChapeau } from "@/components/common/saison/SaisonChapeau";
 
 interface SectionHeadingProps {
   eyebrow: string;
@@ -16,11 +17,12 @@ export function SectionHeading({ eyebrow, title, description, onDark = false, cl
       <p className={cn("mk-eyebrow", onDark && "mk-eyebrow-dark")}>{eyebrow}</p>
       <h2
         className={cn(
-          "mt-3.5 font-brand text-[1.6rem] font-semibold leading-[1.15] tracking-[-0.035em] md:text-[2.1rem] lg:text-[2.6rem]",
+          "relative mt-3.5 font-brand text-[1.6rem] font-semibold leading-[1.15] tracking-[-0.035em] md:text-[2.1rem] lg:text-[2.6rem]",
           onDark ? "text-white" : "text-text"
         )}
         style={{ textWrap: "balance" }}
       >
+        <SaisonTitreChapeau />
         {title}
       </h2>
       {description && (

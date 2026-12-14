@@ -1,10 +1,10 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { NOEL_IMAGES, type NoelImageNom } from "./noelImages";
+import { SAISON_IMAGES, type SaisonImageNom } from "./saisonImages";
 
-interface NoelImageProps {
-  nom: NoelImageNom;
+interface SaisonImageProps {
+  nom: SaisonImageNom;
   /** Taille d'affichage (ex. `h-16 w-auto`) : le ratio du fichier est conservé. */
   className?: string;
   style?: CSSProperties;
@@ -13,9 +13,9 @@ interface NoelImageProps {
   priority?: boolean;
 }
 
-/** Illustration de Noël purement décorative : texte alternatif vide, jamais cliquable ni sélectionnable. */
-export function NoelImage({ nom, className, style, sizes = "160px", priority = false }: NoelImageProps) {
-  const img = NOEL_IMAGES[nom];
+/** Illustration de fête purement décorative : texte alternatif vide, jamais cliquable ni sélectionnable. */
+export function SaisonImage({ nom, className, style, sizes = "160px", priority = false }: SaisonImageProps) {
+  const img = SAISON_IMAGES[nom];
   return (
     <Image
       src={img.src}
