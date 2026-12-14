@@ -6,7 +6,10 @@ import { IconShoppingBag } from "@tabler/icons-react";
 import { getCommerceProfile } from "@/lib/commerce";
 import { articles, imageVitrine, initiales, prixAffiche, prixCourt, srcsetVitrine } from "@/lib/vitrine";
 import type { VitrineBoutique, VitrineProduit } from "@/types";
+import { SaisonLogoHat, SaisonTitreBonnet } from "./saison/SaisonLogoHat";
 import { boutonFacade } from "./facade";
+import { VitrineSaisonDecor } from "./saison/VitrineSaisonDecor";
+import { VitrineSaisonMur } from "./saison/VitrineSaisonMur";
 
 const PHOTOS_MAX = 5;
 const PHOTOS_MIN = 3;
@@ -54,22 +57,25 @@ export function VitrineHeader({ boutique, produits, nombrePanier, avecPassage, o
   ].map((c) => c.filter((p): p is VitrineProduit => p !== undefined));
 
   return (
-    <header className={`grid grid-cols-1 ${avecMosaique ? "min-[900px]:min-h-[680px] min-[900px]:grid-cols-2" : ""}`}>
-      <div className="fa-sur-mur fa-peint flex flex-col gap-5 bg-fa-mur px-5 pb-7 pt-5 text-fa-sur-mur min-[900px]:px-8 min-[900px]:pb-10 min-[900px]:pt-8">
+    <header className={`relative grid grid-cols-1 overflow-x-clip ${avecMosaique ? "min-[900px]:min-h-[680px] min-[900px]:grid-cols-2" : ""}`}>
+      <div className="fa-sur-mur fa-peint relative flex flex-col gap-5 bg-fa-mur px-5 pb-7 pt-5 text-fa-sur-mur min-[900px]:px-8 min-[900px]:pb-10 min-[900px]:pt-8">
         <div className="flex items-center justify-between gap-3">
-          {boutique.logoUrl ? (
-            <img
-              src={boutique.logoUrl}
-              alt={`Logo ${boutique.nom}`}
-              width={48}
-              height={48}
-              className="h-12 w-12 bg-fa-sur-mur object-contain p-1"
-            />
-          ) : (
-            <span aria-hidden className="grid h-12 w-12 place-items-center bg-fa-sur-mur text-xl font-semibold tracking-[-0.04em] text-fa-mur">
-              {initiales(boutique.nom)}
-            </span>
-          )}
+          <span className="relative block shrink-0">
+            {boutique.logoUrl ? (
+              <img
+                src={boutique.logoUrl}
+                alt={`Logo ${boutique.nom}`}
+                width={48}
+                height={48}
+                className="block h-12 w-12 bg-fa-sur-mur object-contain p-1"
+              />
+            ) : (
+              <span aria-hidden className="grid h-12 w-12 place-items-center bg-fa-sur-mur text-xl font-semibold tracking-[-0.04em] text-fa-mur">
+                {initiales(boutique.nom)}
+              </span>
+            )}
+            <SaisonLogoHat />
+          </span>
           <Button
             radius="none"
             variant="light"
@@ -83,9 +89,10 @@ export function VitrineHeader({ boutique, produits, nombrePanier, avecPassage, o
         </div>
 
         <h1
-          className={`fa-arrive mt-7 max-w-[14ch] font-semibold leading-[0.9] tracking-[-0.045em] [overflow-wrap:anywhere] [text-wrap:balance] min-[900px]:mt-auto ${tailleDuNom(boutique.nom)}`}
+          className={`fa-arrive relative mt-7 max-w-[14ch] font-semibold leading-[0.9] tracking-[-0.045em] [overflow-wrap:anywhere] [text-wrap:balance] min-[900px]:mt-auto ${tailleDuNom(boutique.nom)}`}
           style={delai(300)}
         >
+          <SaisonTitreBonnet />
           {boutique.nom}
         </h1>
 
@@ -105,6 +112,7 @@ export function VitrineHeader({ boutique, produits, nombrePanier, avecPassage, o
             </a>
           ) : null}
         </div>
+        <VitrineSaisonMur />
       </div>
 
       {avecMosaique ? (
@@ -144,6 +152,7 @@ export function VitrineHeader({ boutique, produits, nombrePanier, avecPassage, o
           ))}
         </div>
       ) : null}
+      <VitrineSaisonDecor />
     </header>
   );
 }

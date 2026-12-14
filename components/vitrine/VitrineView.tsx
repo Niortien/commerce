@@ -12,6 +12,9 @@ import { VitrineEtapes } from "./VitrineEtapes";
 import { VitrineFooter } from "./VitrineFooter";
 import { VitrineHeader } from "./VitrineHeader";
 import { VitrineToolbar } from "./VitrineToolbar";
+import { SaisonFooterScene } from "./saison/SaisonFooterScene";
+import { SaisonGuirlande } from "./saison/SaisonGuirlande";
+import { SaisonNeige } from "./saison/SaisonNeige";
 
 // Fiche article et commande ne s'ouvrent qu'au toucher : leur code (feuilles, champs) se charge après la page.
 const ProduitVitrineModal = dynamic(() => import("./ProduitVitrineModal").then((m) => m.ProduitVitrineModal), { ssr: false });
@@ -109,6 +112,7 @@ export function VitrineView({ vitrine }: { vitrine: Vitrine }) {
             visibles={visibles.length}
           />
           <main className="mx-auto w-full max-w-[1600px] px-5 pb-12 pt-6 min-[900px]:px-8" aria-live="polite">
+            <SaisonGuirlande taille="sm" className="-mt-6 mb-2" />
             {visibles.length === 0 ? (
               <p className="max-w-md py-16 text-[17px]">
                 Aucun article ne correspond à « {recherche} ». Essayez un autre mot, ou écrivez à la boutique.
@@ -128,6 +132,7 @@ export function VitrineView({ vitrine }: { vitrine: Vitrine }) {
       ) : null}
 
       <VitrineContact boutique={boutique} produits={produits} />
+      <SaisonFooterScene signature={boutique.nom} className="mt-2" />
       <VitrineFooter boutique={boutique} nombreProduits={produits.length} />
 
       <div ref={setPortail} />
@@ -146,6 +151,7 @@ export function VitrineView({ vitrine }: { vitrine: Vitrine }) {
         lignes={lignes}
         portalContainer={portalContainer}
       />
+      <SaisonNeige />
     </div>
   );
 }
