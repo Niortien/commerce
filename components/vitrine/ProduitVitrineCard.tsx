@@ -5,6 +5,7 @@ import { Button, Card } from "@heroui/react";
 import { IconCheck, IconPlus } from "@tabler/icons-react";
 import { imageVitrine, prixAffiche, prixCourt, srcsetVitrine } from "@/lib/vitrine";
 import type { VitrineProduit } from "@/types";
+import { SaisonProductHat } from "./saison/SaisonProductHat";
 
 const DUREE_COCHE_MS = 1400;
 
@@ -67,6 +68,7 @@ export function ProduitVitrineCard({ produit, champ, agrandi = false, onOuvrir, 
             {produit.nom}
           </span>
         )}
+        <SaisonProductHat />
       </Card>
 
       <div data-champ={champ} className="grid grid-cols-[minmax(0,1fr)_44px] gap-x-2.5 gap-y-1 bg-fa-champ p-3 text-fa-sur-champ">

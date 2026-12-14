@@ -645,3 +645,67 @@ input[type="number"] {
     }
   }
 }
+
+/* ── Thème de Noël (piloté par lib/saison.ts) ─────────────────────────────────────────────────────
+   Décor purement visuel : boules qui se balancent, traîneau volant, neige 3D, Père Noël qui fait coucou.
+   Tout s'arrête (ou disparaît) sous prefers-reduced-motion, en bas de bloc. */
+@keyframes saison-fall {
+  0%   { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+  10%  { opacity: var(--o, 0.8); }
+  100% { transform: translate3d(var(--dx, 24px), 108vh, 0) rotate(240deg); opacity: 0; }
+}
+@keyframes saison-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50%      { opacity: 1;    transform: scale(1.15); }
+}
+.saison-bulb { animation: saison-twinkle var(--d, 2.4s) ease-in-out infinite; animation-delay: var(--delay, 0s); }
+
+@keyframes saison-sway {
+  0%, 100% { transform: rotate(-7deg); }
+  50%      { transform: rotate(7deg); }
+}
+.saison-sway { animation: saison-sway var(--d, 4s) ease-in-out infinite; animation-delay: var(--delay, 0s); transform-origin: top center; }
+
+/* Traîneau : entre par la droite de sa bande, sort par la gauche (left + translate de sa propre largeur), puis pause. */
+@keyframes saison-fly {
+  0%        { left: 100%; transform: translate3d(0, 0, 0); }
+  50%       { left: 0%;   transform: translate3d(-100%, -16px, 0); }
+  50.01%, 100% { left: 0%; transform: translate3d(-100%, -16px, 0); visibility: hidden; }
+}
+.saison-fly { animation: saison-fly var(--d, 28s) linear infinite; animation-delay: var(--delay, -3s); will-change: left, transform; }
+
+@keyframes saison-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-6px) rotate(2deg); }
+}
+.saison-bob { animation: saison-bob var(--d, 3.2s) ease-in-out infinite; }
+
+/* Flocons 3D (image) qui tombent sur toute la page. */
+.saison-flocon {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  animation: saison-fall var(--d) linear var(--delay) infinite;
+  will-change: transform, opacity;
+}
+
+/* Père Noël qui passe la tête depuis le bord droit, puis repart ; la bulle « Ho ho ho ! » suit. */
+@keyframes saison-coucou {
+  0%, 52%, 100% { transform: translateX(105%) rotate(0deg); }
+  8%, 40%       { transform: translateX(30%) rotate(-14deg); }
+}
+@keyframes saison-bulle {
+  0%, 10%, 40%, 100% { opacity: 0; transform: translateX(-50%) scale(0.6); }
+  14%, 36%           { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+.saison-coucou { animation: saison-coucou 16s ease-in-out infinite; transform-origin: bottom right; }
+.saison-bulle  { opacity: 0; animation: saison-bulle 16s ease-in-out infinite; transform-origin: bottom center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .saison-bulb, .saison-sway, .saison-fly, .saison-bob { animation: none !important; }
+  .saison-flocon { display: none; }
+  .saison-coucou { animation: none !important; transform: translateX(35%) rotate(-14deg); }
+  .saison-bulle  { display: none; }
+}
