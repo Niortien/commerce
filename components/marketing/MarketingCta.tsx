@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@heroui/react";
 import { IconArrowRight } from "@tabler/icons-react";
 import { Reveal } from "@/components/marketing/Reveal";
+import { MarketingSaisonCta } from "@/components/marketing/saison/MarketingSaisonCta";
 
 export function MarketingCta() {
   return (
@@ -13,6 +14,7 @@ export function MarketingCta() {
           <div className="relative isolate flex flex-col items-center gap-5 overflow-hidden rounded-[36px] bg-accent px-6 py-16 text-center text-white md:px-16 md:py-24">
             <span aria-hidden className="mk-spin-slow absolute -left-8 -top-8 -z-10 h-[120px] w-[120px] rounded-full border-2 border-dashed border-white/30" />
             <span aria-hidden className="mk-spin-slow absolute -bottom-10 -right-5 -z-10 h-[180px] w-[180px] rounded-full border-2 border-dashed border-white/30 [animation-direction:reverse]" />
+            <MarketingSaisonCta />
             <h2 className="max-w-3xl font-brand text-[1.6rem] font-semibold leading-[1.15] tracking-[-0.04em] md:text-[2.1rem] lg:text-[2.8rem]" style={{ textWrap: "balance" }}>
               Prêt à savoir ce que rapporte votre boutique ?
             </h2>

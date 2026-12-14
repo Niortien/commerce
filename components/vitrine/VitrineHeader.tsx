@@ -6,7 +6,7 @@ import { IconShoppingBag } from "@tabler/icons-react";
 import { getCommerceProfile } from "@/lib/commerce";
 import { articles, imageVitrine, initiales, prixAffiche, prixCourt, srcsetVitrine } from "@/lib/vitrine";
 import type { VitrineBoutique, VitrineProduit } from "@/types";
-import { SaisonLogoHat, SaisonTitreBonnet } from "./saison/SaisonLogoHat";
+import { SaisonLogoChapeau, SaisonTitreChapeau } from "@/components/common/saison/SaisonChapeau";
 import { boutonFacade } from "./facade";
 import { VitrineSaisonDecor } from "./saison/VitrineSaisonDecor";
 import { VitrineSaisonMur } from "./saison/VitrineSaisonMur";
@@ -58,7 +58,7 @@ export function VitrineHeader({ boutique, produits, nombrePanier, avecPassage, o
 
   return (
     <header className={`relative grid grid-cols-1 overflow-x-clip ${avecMosaique ? "min-[900px]:min-h-[680px] min-[900px]:grid-cols-2" : ""}`}>
-      <div className="fa-sur-mur fa-peint relative flex flex-col gap-5 bg-fa-mur px-5 pb-7 pt-5 text-fa-sur-mur min-[900px]:px-8 min-[900px]:pb-10 min-[900px]:pt-8">
+      <div className="fa-sur-mur fa-peint relative isolate flex flex-col gap-5 bg-fa-mur px-5 pb-7 pt-5 text-fa-sur-mur min-[900px]:px-8 min-[900px]:pb-10 min-[900px]:pt-8">
         <div className="flex items-center justify-between gap-3">
           <span className="relative block shrink-0">
             {boutique.logoUrl ? (
@@ -74,7 +74,7 @@ export function VitrineHeader({ boutique, produits, nombrePanier, avecPassage, o
                 {initiales(boutique.nom)}
               </span>
             )}
-            <SaisonLogoHat />
+            <SaisonLogoChapeau />
           </span>
           <Button
             radius="none"
@@ -92,7 +92,7 @@ export function VitrineHeader({ boutique, produits, nombrePanier, avecPassage, o
           className={`fa-arrive relative mt-7 max-w-[14ch] font-semibold leading-[0.9] tracking-[-0.045em] [overflow-wrap:anywhere] [text-wrap:balance] min-[900px]:mt-auto ${tailleDuNom(boutique.nom)}`}
           style={delai(300)}
         >
-          <SaisonTitreBonnet />
+          <SaisonTitreChapeau />
           {boutique.nom}
         </h1>
 

@@ -9,7 +9,7 @@ const FUSEAU_SAISON = "Africa/Abidjan";
  *
  * Calendrier (bornes incluses, mois 1–12) :
  *  - Noël       : 1er décembre → 25 décembre
- *  - Nouvel An  : 26 décembre → 20 janvier
+ *  - Nouvel An  : 27 décembre → 20 janvier
  *  - sinon      : null (aucun visuel saisonnier)
  */
 export type Saison = "noel" | "nouvel-an";
@@ -21,7 +21,7 @@ export interface JourCalendaire {
 
 export const NOEL_DEBUT: JourCalendaire = { month: 12, day: 1 };
 export const NOEL_FIN: JourCalendaire = { month: 12, day: 25 };
-export const NOUVEL_AN_DEBUT: JourCalendaire = { month: 12, day: 26 };
+export const NOUVEL_AN_DEBUT: JourCalendaire = { month: 12, day: 27 };
 /** Fin du thème Nouvel An (début janvier, année suivante). */
 export const NOUVEL_AN_FIN: JourCalendaire = { month: 1, day: 20 };
 
@@ -39,4 +39,10 @@ export function getSaisonPourJour(jour: JourCalendaire): Saison | null {
 export function getSaison(date: Date = new Date()): Saison | null {
   const { month, day } = fromDate(date, FUSEAU_SAISON);
   return getSaisonPourJour({ month, day });
+}
+
+/** L'année que l'on fête : en décembre, celle qui arrive ; en janvier, celle qui commence (fuseau d'Abidjan). */
+export function getAnneeNouvelle(date: Date = new Date()): number {
+  const { year, month } = fromDate(date, FUSEAU_SAISON);
+  return month === 12 ? year + 1 : year;
 }

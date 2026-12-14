@@ -6,6 +6,7 @@ import { Button } from "@heroui/react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { BrandMark } from "@/components/common/BrandMark";
+import { SaisonLogoChapeau } from "@/components/common/saison/SaisonChapeau";
 import { ThemeMenu, ThemeToggle } from "@/components/common/ThemeToggle";
 
 // Ancres préfixées par « / » : elles mènent aussi à l'accueil depuis les pages de guides.
@@ -38,8 +39,9 @@ export function MarketingNav() {
         className="absolute inset-x-0 top-0 h-0.5 origin-left bg-gradient-to-r from-[#FFC531] via-[#2563eb] to-[#06b6d4]"
       />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
-        <Link href="/" aria-label="Mon Djossi — accueil" className="rounded-md">
+        <Link href="/" aria-label="Mon Djossi — accueil" className="relative rounded-md">
           <BrandMark className="h-11" priority />
+          <SaisonLogoChapeau />
         </Link>
 
         <nav aria-label="Sections de la page" className="hidden items-center gap-1 md:flex">

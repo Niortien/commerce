@@ -646,8 +646,9 @@ input[type="number"] {
   }
 }
 
-/* ── Thème de Noël (piloté par lib/saison.ts) ─────────────────────────────────────────────────────
-   Décor purement visuel : boules qui se balancent, traîneau volant, neige 3D, Père Noël qui fait coucou.
+/* ── Thèmes de fin d'année : Noël et Nouvel An (pilotés par lib/saison.ts) ─────────────────────────
+   Décor purement visuel : boules qui se balancent, traîneau volant, neige 3D, Père Noël qui fait coucou ;
+   au Nouvel An, confettis, feux d'artifice et ballons qui s'envolent.
    Tout s'arrête (ou disparaît) sous prefers-reduced-motion, en bas de bloc. */
 @keyframes saison-fall {
   0%   { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
@@ -703,9 +704,37 @@ input[type="number"] {
 .saison-coucou { animation: saison-coucou 16s ease-in-out infinite; transform-origin: bottom right; }
 .saison-bulle  { opacity: 0; animation: saison-bulle 16s ease-in-out infinite; transform-origin: bottom center; }
 
+/* Nouvel An : confettis (petits rectangles colorés) qui tombent comme les flocons, en tournoyant. */
+.saison-confetti {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: calc(var(--s) * 0.6);
+  height: var(--s);
+  border-radius: 2px;
+  animation: saison-fall var(--d) linear var(--delay) infinite;
+  will-change: transform, opacity;
+}
+
+/* Feu d'artifice : la gerbe éclot, brille, puis s'efface avant la suivante. */
+@keyframes saison-burst {
+  0%, 100% { transform: scale(0.2); opacity: 0; }
+  12%      { transform: scale(1);   opacity: 1; }
+  40%      { transform: scale(1.12); opacity: 0; }
+}
+.saison-burst { animation: saison-burst var(--d, 3.6s) ease-out infinite; animation-delay: var(--delay, 0s); }
+
+/* Ballons : la colonne (hauteur du parent) glisse de sous le bas jusqu'au-dessus du haut ; le ballon y est accroché. */
+@keyframes saison-envol {
+  0%   { transform: translate3d(0, calc(100% + 140px), 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+.saison-envol { animation: saison-envol var(--d, 20s) linear infinite; animation-delay: var(--delay, 0s); will-change: transform; }
+
 @media (prefers-reduced-motion: reduce) {
   .saison-bulb, .saison-sway, .saison-fly, .saison-bob { animation: none !important; }
-  .saison-flocon { display: none; }
+  .saison-flocon, .saison-confetti, .saison-envol { display: none; }
   .saison-coucou { animation: none !important; transform: translateX(35%) rotate(-14deg); }
   .saison-bulle  { display: none; }
+  .saison-burst  { animation: none !important; opacity: 0.55; }
 }

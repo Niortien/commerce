@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import { MarketingSaisonDecor } from "@/components/marketing/saison/MarketingSaisonDecor";
 
 // Titres du site de présentation uniquement : la police n'est chargée que sur cette route.
 const brandFont = localFont({
@@ -8,5 +9,10 @@ const brandFont = localFont({
 });
 
 export default function MarketingLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <div className={brandFont.variable}>{children}</div>;
+  return (
+    <div className={brandFont.variable}>
+      {children}
+      <MarketingSaisonDecor />
+    </div>
+  );
 }

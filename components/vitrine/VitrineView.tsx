@@ -12,9 +12,9 @@ import { VitrineEtapes } from "./VitrineEtapes";
 import { VitrineFooter } from "./VitrineFooter";
 import { VitrineHeader } from "./VitrineHeader";
 import { VitrineToolbar } from "./VitrineToolbar";
-import { SaisonFooterScene } from "./saison/SaisonFooterScene";
-import { SaisonGuirlande } from "./saison/SaisonGuirlande";
-import { SaisonNeige } from "./saison/SaisonNeige";
+import { SaisonChute } from "@/components/common/saison/SaisonChute";
+import { SaisonFooterScene } from "@/components/common/saison/SaisonFooterScene";
+import { SaisonGuirlande } from "@/components/common/saison/SaisonGuirlande";
 
 // Fiche article et commande ne s'ouvrent qu'au toucher : leur code (feuilles, champs) se charge après la page.
 const ProduitVitrineModal = dynamic(() => import("./ProduitVitrineModal").then((m) => m.ProduitVitrineModal), { ssr: false });
@@ -151,7 +151,7 @@ export function VitrineView({ vitrine }: { vitrine: Vitrine }) {
         lignes={lignes}
         portalContainer={portalContainer}
       />
-      <SaisonNeige />
+      <SaisonChute />
     </div>
   );
 }

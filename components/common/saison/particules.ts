@@ -25,3 +25,9 @@ function genererParticules(n: number, base: { sMin: number; sMax: number; dMin: 
 
 /** Flocons 3D qui tombent sur la page pendant Noël : peu nombreux, lents, assez grands pour être vus. */
 export const FLOCONS_SITE: Particule[] = genererParticules(14, { sMin: 12, sMax: 22, dMin: 12, dMax: 22 });
+
+/** Confettis du Nouvel An : un peu plus nombreux et plus vifs que les flocons, mais toujours discrets. */
+export const CONFETTIS_SITE: Particule[] = genererParticules(18, { sMin: 7, sMax: 12, dMin: 9, dMax: 16 });
+
+/** Couleurs des confettis : or, violet, rose fête, argent, vert menthe. */
+export const COULEURS_CONFETTIS = ["#F0B429", "#7C3AED", "#EC4899", "#D9DEE7", "#34D399"] as const;
